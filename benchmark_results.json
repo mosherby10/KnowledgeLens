@@ -1,0 +1,78 @@
+{
+  "seed": 42,
+  "vector_count": 1000,
+  "dimensions": 32,
+  "query_count": 10,
+  "k": 10,
+  "M": 8,
+  "measurements": [
+    {
+      "method": "Exact",
+      "ef": null,
+      "recall_at_10": 1.0,
+      "mean_query_time_ms": 0.1555039969389327
+    },
+    {
+      "method": "HNSW",
+      "ef": 10,
+      "recall_at_10": 0.68,
+      "mean_query_time_ms": 3.643225200357847
+    },
+    {
+      "method": "HNSW",
+      "ef": 50,
+      "recall_at_10": 0.99,
+      "mean_query_time_ms": 9.697820896690246
+    }
+  ],
+  "trace": {
+    "entry_point": 235,
+    "layer_transitions": [
+      {
+        "layer": 3,
+        "start": 235,
+        "end": 235,
+        "moves": []
+      },
+      {
+        "layer": 2,
+        "start": 235,
+        "end": 443,
+        "moves": [
+          443
+        ]
+      },
+      {
+        "layer": 1,
+        "start": 443,
+        "end": 443,
+        "moves": []
+      }
+    ],
+    "layer0_candidates": [
+      998,
+      870,
+      120,
+      818,
+      457,
+      983,
+      214,
+      268,
+      804,
+      443
+    ],
+    "visited_count": 437
+  },
+  "trace_returned_ids": [
+    998,
+    870,
+    120,
+    818,
+    457,
+    983,
+    214,
+    268,
+    804,
+    443
+  ]
+}

@@ -1,0 +1,301 @@
+{
+  "settings": {
+    "embedding": "scikit-learn TF-IDF",
+    "search_method": "exact",
+    "chunk_size": 100,
+    "overlap": 20,
+    "k": 5,
+    "minimum_similarity": 0.03,
+    "minimum_question_term_coverage": 0.6
+  },
+  "cases": [
+    {
+      "id": "Q1",
+      "type": "direct factual",
+      "question": "Which page replacement policies are compared in Lab 2?",
+      "expected_sources": [
+        "lab02/README.md"
+      ],
+      "retrieved": [
+        {
+          "chunk_id": "chunk_0001",
+          "source_path": "lab02/README.md",
+          "score": 0.163239,
+          "text": "This lab does **not** use PostgreSQL. It builds a tiny storage engine in Python: pages are 4 KB blocks inside plain files (`*.db`) that the scripts create and delete themselves, filled with generated data (random page requests, 200,000 fake students). | File | What it is | |---|---| | `disk_manager.py` | Reads/writes 4 KB pages in a file, counts disk reads/writes | | `replacers.py` | Replacement policies: LRU, Clock, LRU-K (K=2), 2Q | | `buffer_pool.py` | Buffer pool manager: page table, pin count, dirty flag, hit/miss | | `row_store.py` | Row-oriented storage (NSM) | | `column_store.py` | Column-oriented storage (DSM)"
+        },
+        {
+          "chunk_id": "chunk_0011",
+          "source_path": "lab02/README.md",
+          "score": 0.144971,
+          "text": "After the lab, complete the easy-to-intermediate task in [`practice/`](practice/README.md): compare the existing LRU and Clock policies, save and reload a dirty page, and write average-GPA queries for both storage layouts. Guided starter code and public checks are included."
+        },
+        {
+          "chunk_id": "chunk_0154",
+          "source_path": "lab08/README.md",
+          "score": 0.125992,
+          "text": "Redo starts at `redo_lsn = min(rec_lsn)` over the DPT, which can be earlier than the checkpoint. It replays every `UPDATE` **and every CLR**, for winners and losers alike, so that the database reaches the exact state it had at the crash. A record is skipped when any of these holds: 1. its page is not in the DPT (the page was clean at the crash), 2. its LSN is lower than the page's `rec_lsn` (that change was already on disk when the page became dirty again), or 3. the page's `page_lsn` on disk is already at or past the record's"
+        },
+        {
+          "chunk_id": "chunk_0031",
+          "source_path": "lab04/README.md",
+          "score": 0.112388,
+          "text": "This lab does **not** use PostgreSQL. It builds three index structures in plain Python and compares them under insert-heavy and read-heavy workloads. | File | What it is | |---|---| | `bplus_tree.py` | Concurrent B+ tree (latch crabbing) with bulk loading | | `lsm_tree.py` | LSM tree: memtable, SSTable files with Bloom filter + sparse index, compaction | | `rtree.py` | R-tree for 2-D data: window queries and k-nearest-neighbour search | | `test_indexes.py` | Sanity checks: every structure is compared with a simple, obviously correct model | | `bench_indexes.py` | The benchmark: prints the tables below and saves `index_bench.png` |"
+        },
+        {
+          "chunk_id": "chunk_0140",
+          "source_path": "lab08/README.md",
+          "score": 0.105321,
+          "text": "Lab 7 asked which committed versions a transaction may see. Lab 8 asks what \"committed\" means when power fails: a committed change must survive, and an uncommitted change must disappear, even if the buffer pool held some pages and the disk held others. The concurrency control from Lab 7 is assumed here: the recovery model behaves as if strict two-phase locking prevents two running transactions from changing the same page. Lab 3's shared disk and object storage return in the disaster recovery plan as the place base backups and archived WAL are kept. After class, students complete the independent implementation"
+        }
+      ],
+      "answer": "File | What it is | |---|---| | `disk_manager.py` | Reads/writes 4 KB pages in a file, counts disk reads/writes | | `replacers.py` | Replacement policies: LRU, Clock, LRU-K (K=2), 2Q | | `buffer_pool.py` | Buffer pool manager: page table, pin count, dirty flag, hit/miss | | `row_store.py` | Row-oriented storage (NSM) | | `column_store.py` | Column-oriented storage (DSM) [chunk_0001]",
+      "citations": [
+        "chunk_0001"
+      ],
+      "coverage": 1.0,
+      "reason": "The answer was extracted from retrieved passages and passed the evidence checks.",
+      "supported_by_source_text": true,
+      "abstention_correct": false
+    },
+    {
+      "id": "Q2",
+      "type": "paraphrased",
+      "question": "Which index supports window queries and k nearest-neighbour searches for two-dimensional points?",
+      "expected_sources": [
+        "lab04/README.md"
+      ],
+      "retrieved": [
+        {
+          "chunk_id": "chunk_0057",
+          "source_path": "lab04/README.md",
+          "score": 0.292181,
+          "text": "| | Good at | Pays with | |---|---|---| | B+ tree | point lookups and range scans, stable read cost | random page writes, splits | | LSM tree | high insert rates, sequential disk writes | slower reads, compaction (write amplification) | | R-tree | 2-D window and nearest-neighbour queries | expensive inserts, overlapping rectangles |"
+        },
+        {
+          "chunk_id": "chunk_0031",
+          "source_path": "lab04/README.md",
+          "score": 0.264796,
+          "text": "This lab does **not** use PostgreSQL. It builds three index structures in plain Python and compares them under insert-heavy and read-heavy workloads. | File | What it is | |---|---| | `bplus_tree.py` | Concurrent B+ tree (latch crabbing) with bulk loading | | `lsm_tree.py` | LSM tree: memtable, SSTable files with Bloom filter + sparse index, compaction | | `rtree.py` | R-tree for 2-D data: window queries and k-nearest-neighbour search | | `test_indexes.py` | Sanity checks: every structure is compared with a simple, obviously correct model | | `bench_indexes.py` | The benchmark: prints the tables below and saves `index_bench.png` |"
+        },
+        {
+          "chunk_id": "chunk_0044",
+          "source_path": "lab04/README.md",
+          "score": 0.159871,
+          "text": "MBRs on the way back up. - **Split (Guttman's quadratic split).** When a node has more than `max_entries` (16) entries: pick as seeds the two entries that would waste the most area if they stayed together, then assign the remaining entries one by one to the group that grows less. - **Window query** (`search`). Go down only into children whose MBR intersects the query rectangle. Whole subtrees are skipped with one comparison. - **k nearest neighbours** (`nearest`). Best-first search with a priority queue ordered by the minimum possible distance from the query point to each MBR. The first k objects"
+        },
+        {
+          "chunk_id": "chunk_0055",
+          "source_path": "lab04/README.md",
+          "score": 0.158925,
+          "text": "20,000 random points (longitude 25\u201335, latitude 22\u201332) loaded, then 2,000 operations. A query is a 0.2\u00b0 \u00d7 0.2\u00b0 window. The baseline is a plain list that is scanned completely for each query. | Workload | R-tree | Linear scan | R-tree nodes visited per query | |---|---|---|---| | insert-heavy (90% insert) | 7,634 | 2,950 | 14.0 | | balanced (50% insert) | 11,146 | 563 | 9.7 | | read-heavy (10% insert) | 17,150 | 321 | 11.2 | - A window query visits about 10\u201314 nodes of a height-4 tree instead of comparing against all 20,000+ points, so"
+        },
+        {
+          "chunk_id": "chunk_0094",
+          "source_path": "lab06/README.md",
+          "score": 0.136854,
+          "text": "csai302 -d csai302 ``` Before creating an index, make a hypothesis: an index on `status` may help the rare `cancelled` filter while the common `paid` filter may still favor a sequential scan. The Python fixture can compare a hypothetical candidate by listing `status` as indexed; PostgreSQL itself cannot consider an index that does not exist. This reasoning step needs no HypoPG extension. Then add the two Lab 6 indexes and run the same queries again: ```powershell Get-Content .\\labs\\lab06\\db\\indexes.sql | docker compose --env-file .env -f infra/compose.yaml exec -T postgres psql -v ON_ERROR_STOP=1 -U csai302 -d csai302 Get-Content .\\labs\\lab06\\db\\queries.sql | docker compose"
+        }
+      ],
+      "answer": "Good at | Pays with | |---|---|---| | B+ tree | point lookups and range scans, stable read cost | random page writes, splits | | LSM tree | high insert rates, sequential disk writes | slower reads, compaction (write amplification) | | R-tree | 2-D window and nearest-neighbour queries | expensive inserts, overlapping rectangles [chunk_0057] File | What it is | |---|---| | `bplus_tree.py` | Concurrent B+ tree (latch crabbing) with bulk loading | | `lsm_tree.py` | LSM tree: memtable, SSTable files with Bloom filter + sparse index, compaction | | `rtree.py` | R-tree for 2-D data: window queries and k-nearest-neighbour search | | `test_indexes.py` | Sanity checks: every structure is compared with a simple, obviously correct model | | `bench_indexes.py` | The benchmark: prints the tables below and saves `index_bench.png` [chunk_0031]",
+      "citations": [
+        "chunk_0057",
+        "chunk_0031"
+      ],
+      "coverage": 0.7143,
+      "reason": "The answer was extracted from retrieved passages and passed the evidence checks.",
+      "supported_by_source_text": true,
+      "abstention_correct": false
+    },
+    {
+      "id": "Q3",
+      "type": "two passages",
+      "question": "How does a transaction snapshot determine the visible committed version, and how does ARIES redo updates and undo uncommitted work?",
+      "expected_sources": [
+        "lab07/README.md",
+        "lab08/README.md"
+      ],
+      "retrieved": [
+        {
+          "chunk_id": "chunk_0143",
+          "source_path": "lab08/README.md",
+          "score": 0.253026,
+          "text": "Without help, half a transfer survives (atomicity). 3. **Partly both.** One page reached disk and the other did not. Forcing every page to disk at commit would remove case 1, and forbidding the buffer manager from writing uncommitted pages would remove case 2, but both make the system slow and inflexible. Real systems choose **steal** (uncommitted pages may be written) and **no-force** (committed pages need not be written at commit). They pay for that freedom with a log that can **redo** committed work and **undo** uncommitted work."
+        },
+        {
+          "chunk_id": "chunk_0112",
+          "source_path": "lab07/README.md",
+          "score": 0.236036,
+          "text": "A transaction begins, reads and stages changes, then commits or rolls back. In the reference simulator, each committed `Version` contains an integer value, a commit sequence, and the transaction that wrote it. Initial values are at sequence 0. Each `Transaction` has an ID, a snapshot sequence, a state, and private pending writes. The simulator captures a snapshot when `MiniMVCC.begin()` runs. A read first checks that transaction's pending writes. Otherwise, it returns the latest committed version whose sequence is less than or equal to the saved snapshot. A pending write from another transaction is invisible. A later commit does not change"
+        },
+        {
+          "chunk_id": "chunk_0116",
+          "source_path": "lab07/README.md",
+          "score": 0.221577,
+          "text": "pending-write dictionary first. If it has no private value, it filters the key's version list to versions visible in the snapshot, then uses `max()` to select the newest one. An unknown key returns `None`. 3. `write()` stages an integer in that transaction's dictionary. It does not edit committed history. 4. `commit()` assigns one new sequence to all staged writes, appends immutable versions in key order, and marks the transaction committed. A read-only commit does not advance the sequence. `rollback()` clears the pending dictionary and marks the transaction aborted. `_active_transaction()` raises an exception when a transaction is missing or already finished."
+        },
+        {
+          "chunk_id": "chunk_0138",
+          "source_path": "lab08/README.md",
+          "score": 0.204078,
+          "text": "By the end of the lab, students should be able to: - Explain the steal / no-force buffer policy and why it needs both undo and redo. - State the two WAL rules and show what goes wrong when the first one is broken. - Read a log and identify each record's LSN, `prevLSN`, page, before and after values, and, for a CLR, its `undoNextLSN`. - Run analysis, redo, and undo by hand: rebuild the transaction table (ATT) and dirty page table (DPT), choose the redo start point, apply the three redo skip tests, and undo losers in reverse LSN"
+        },
+        {
+          "chunk_id": "chunk_0115",
+          "source_path": "lab07/README.md",
+          "score": 0.200786,
+          "text": "`Version` is a frozen dataclass: once a committed value and its sequence are recorded, that version is not edited in place. `Transaction` is mutable because its state and pending-write dictionary change while it runs. `MiniMVCC.versions` maps each key to an ordered list of versions; `MiniMVCC.transactions` maps transaction IDs to their current state. Follow this call path in `mvcc.py`: 1. `begin()` saves the current commit sequence as the transaction's snapshot and assigns the next transaction ID. 2. `read()` checks the transaction's pending-write dictionary first. If it has no private value, it filters the key's version list to versions visible in the"
+        }
+      ],
+      "answer": "They pay for that freedom with a log that can **redo** committed work and **undo** uncommitted work. [chunk_0143] In the reference simulator, each committed `Version` contains an integer value, a commit sequence, and the transaction that wrote it. [chunk_0112]",
+      "citations": [
+        "chunk_0143",
+        "chunk_0112"
+      ],
+      "coverage": 0.75,
+      "reason": "The answer was extracted from retrieved passages and passed the evidence checks.",
+      "supported_by_source_text": true,
+      "abstention_correct": false
+    },
+    {
+      "id": "Q4",
+      "type": "unrelated",
+      "question": "What is the capital of Japan?",
+      "expected_sources": [],
+      "retrieved": [],
+      "answer": "Insufficient evidence to answer the question.",
+      "citations": [],
+      "coverage": 0.0,
+      "reason": "No usable query vector or no retrieved passages.",
+      "supported_by_source_text": false,
+      "abstention_correct": true
+    },
+    {
+      "id": "Q5",
+      "type": "misleading unsupported premise",
+      "question": "Which FAISS index does Lab 4 use for its vector database?",
+      "expected_sources": [],
+      "retrieved": [
+        {
+          "chunk_id": "chunk_0098",
+          "source_path": "lab06/README.md",
+          "score": 0.248559,
+          "text": "The Python benchmark has reproducible outputs because its input statistics and cost coefficients are fixed. PostgreSQL observations are machine- and version-dependent. Typical possibilities (illustrative only) are that a rare `cancelled` value uses the new status index after `ANALYZE`, while common `paid` rows still use a sequential scan; the customer predicate may use an index or bitmap path. Use your own plan and buffer counts as the result. `EXPLAIN` cost values are planner units; actual time is reported separately in milliseconds."
+        },
+        {
+          "chunk_id": "chunk_0031",
+          "source_path": "lab04/README.md",
+          "score": 0.182556,
+          "text": "This lab does **not** use PostgreSQL. It builds three index structures in plain Python and compares them under insert-heavy and read-heavy workloads. | File | What it is | |---|---| | `bplus_tree.py` | Concurrent B+ tree (latch crabbing) with bulk loading | | `lsm_tree.py` | LSM tree: memtable, SSTable files with Bloom filter + sparse index, compaction | | `rtree.py` | R-tree for 2-D data: window queries and k-nearest-neighbour search | | `test_indexes.py` | Sanity checks: every structure is compared with a simple, obviously correct model | | `bench_indexes.py` | The benchmark: prints the tables below and saves `index_bench.png` |"
+        },
+        {
+          "chunk_id": "chunk_0114",
+          "source_path": "lab07/README.md",
+          "score": 0.163997,
+          "text": "simulator's begin-time snapshot rule; it is not PostgreSQL's READ COMMITTED rule. The reference `MiniMVCC` is intentionally limited. It does not check write-write conflicts, so two stale transactions may both commit changes to the same key and the later commit wins. It does not implement deletes, durable storage, WAL, vacuum, physical tuple headers, SQL, or a database lock manager. It demonstrates visibility, not a complete database."
+        },
+        {
+          "chunk_id": "chunk_0094",
+          "source_path": "lab06/README.md",
+          "score": 0.163073,
+          "text": "csai302 -d csai302 ``` Before creating an index, make a hypothesis: an index on `status` may help the rare `cancelled` filter while the common `paid` filter may still favor a sequential scan. The Python fixture can compare a hypothetical candidate by listing `status` as indexed; PostgreSQL itself cannot consider an index that does not exist. This reasoning step needs no HypoPG extension. Then add the two Lab 6 indexes and run the same queries again: ```powershell Get-Content .\\labs\\lab06\\db\\indexes.sql | docker compose --env-file .env -f infra/compose.yaml exec -T postgres psql -v ON_ERROR_STOP=1 -U csai302 -d csai302 Get-Content .\\labs\\lab06\\db\\queries.sql | docker compose"
+        },
+        {
+          "chunk_id": "chunk_0016",
+          "source_path": "lab03/README.md",
+          "score": 0.162381,
+          "text": "| `tls/sniff_demo.py` | Records the network traffic with and without TLS to show what an eavesdropper sees | This lab's services and volumes (`csai302-lab03-*`) are separate from the course database on port 5433; nothing here touches the Lab 1 data."
+        }
+      ],
+      "answer": "Insufficient evidence to answer the question.",
+      "citations": [],
+      "coverage": 0.0,
+      "reason": "The retrieved passages do not cover enough of the question terms.",
+      "supported_by_source_text": false,
+      "abstention_correct": true
+    }
+  ],
+  "k_comparison_for_Q1": {
+    "2": {
+      "retrieved_sources": [
+        "lab02/README.md",
+        "lab02/README.md"
+      ],
+      "scores": [
+        0.163239,
+        0.144971
+      ],
+      "answer": "File | What it is | |---|---| | `disk_manager.py` | Reads/writes 4 KB pages in a file, counts disk reads/writes | | `replacers.py` | Replacement policies: LRU, Clock, LRU-K (K=2), 2Q | | `buffer_pool.py` | Buffer pool manager: page table, pin count, dirty flag, hit/miss | | `row_store.py` | Row-oriented storage (NSM) | | `column_store.py` | Column-oriented storage (DSM) [chunk_0001]",
+      "citations": [
+        "chunk_0001"
+      ],
+      "supported_by_source_text": true
+    },
+    "5": {
+      "retrieved_sources": [
+        "lab02/README.md",
+        "lab02/README.md",
+        "lab08/README.md",
+        "lab04/README.md",
+        "lab08/README.md"
+      ],
+      "scores": [
+        0.163239,
+        0.144971,
+        0.125992,
+        0.112388,
+        0.105321
+      ],
+      "answer": "File | What it is | |---|---| | `disk_manager.py` | Reads/writes 4 KB pages in a file, counts disk reads/writes | | `replacers.py` | Replacement policies: LRU, Clock, LRU-K (K=2), 2Q | | `buffer_pool.py` | Buffer pool manager: page table, pin count, dirty flag, hit/miss | | `row_store.py` | Row-oriented storage (NSM) | | `column_store.py` | Column-oriented storage (DSM) [chunk_0001]",
+      "citations": [
+        "chunk_0001"
+      ],
+      "supported_by_source_text": true
+    }
+  },
+  "chunking_comparison_for_Q1": {
+    "100/20": {
+      "chunk_count": 181,
+      "retrieved_sources": [
+        "lab02/README.md",
+        "lab02/README.md",
+        "lab08/README.md",
+        "lab04/README.md",
+        "lab08/README.md"
+      ],
+      "scores": [
+        0.163239,
+        0.144971,
+        0.125992,
+        0.112388,
+        0.105321
+      ],
+      "answer": "File | What it is | |---|---| | `disk_manager.py` | Reads/writes 4 KB pages in a file, counts disk reads/writes | | `replacers.py` | Replacement policies: LRU, Clock, LRU-K (K=2), 2Q | | `buffer_pool.py` | Buffer pool manager: page table, pin count, dirty flag, hit/miss | | `row_store.py` | Row-oriented storage (NSM) | | `column_store.py` | Column-oriented storage (DSM) [chunk_0001]",
+      "citations": [
+        "chunk_0001"
+      ],
+      "supported_by_source_text": true
+    },
+    "200/40": {
+      "chunk_count": 113,
+      "retrieved_sources": [
+        "lab02/README.md",
+        "lab02/README.md",
+        "lab08/README.md",
+        "lab04/README.md",
+        "lab08/README.md"
+      ],
+      "scores": [
+        0.146322,
+        0.131853,
+        0.114312,
+        0.109251,
+        0.095866
+      ],
+      "answer": "File | What it is | |---|---| | `disk_manager.py` | Reads/writes 4 KB pages in a file, counts disk reads/writes | | `replacers.py` | Replacement policies: LRU, Clock, LRU-K (K=2), 2Q | | `buffer_pool.py` | Buffer pool manager: page table, pin count, dirty flag, hit/miss | | `row_store.py` | Row-oriented storage (NSM) | | `column_store.py` | Column-oriented storage (DSM) + `convert_row_to_column` | | `crypto_disk.py` | Disk manager that encrypts each page with AES-256-GCM | | `test_buffer.py` | Sanity checks for the buffer pool and every replacer | | `bench_buffer.py` | Hit ratio per policy \u00d7 buffer size \u00d7 workload | | `bench_storage.py` | Row vs column: `AVG(gpa)` and point lookups | | `bench_encryption.py` | Plain vs encrypted storage per buffer size [chunk_0001]",
+      "citations": [
+        "chunk_0001"
+      ],
+      "supported_by_source_text": true
+    }
+  }
+}

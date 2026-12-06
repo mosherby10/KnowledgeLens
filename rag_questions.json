@@ -1,0 +1,37 @@
+[
+  {
+    "id": "Q1",
+    "type": "direct factual",
+    "question": "Which page replacement policies are compared in Lab 2?",
+    "expected_sources": ["lab02/README.md"],
+    "unsupported": false
+  },
+  {
+    "id": "Q2",
+    "type": "paraphrased",
+    "question": "Which index supports window queries and k nearest-neighbour searches for two-dimensional points?",
+    "expected_sources": ["lab04/README.md"],
+    "unsupported": false
+  },
+  {
+    "id": "Q3",
+    "type": "two passages",
+    "question": "How does a transaction snapshot determine the visible committed version, and how does ARIES redo updates and undo uncommitted work?",
+    "expected_sources": ["lab07/README.md", "lab08/README.md"],
+    "unsupported": false
+  },
+  {
+    "id": "Q4",
+    "type": "unrelated",
+    "question": "What is the capital of Japan?",
+    "expected_sources": [],
+    "unsupported": true
+  },
+  {
+    "id": "Q5",
+    "type": "misleading unsupported premise",
+    "question": "Which FAISS index does Lab 4 use for its vector database?",
+    "expected_sources": [],
+    "unsupported": true
+  }
+]
