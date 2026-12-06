@@ -222,22 +222,87 @@ def answer_question(question, retrieved, min_similarity=0.03, min_coverage=0.60)
     )
 
     selected = []
-    used_sources = set()
+    question_parts = re.split(r"\band\s+how\b", question, flags=re.IGNORECASE)
 
-    for item in sentence_results:
-        if item["source_path"] not in used_sources:
-            selected.append(item)
-            used_sources.add(item["source_path"])
+    if len(question_parts) > 1:
+        for part in question_parts:
+            part_terms = meaningful_terms(part)
+            best_item = None
+            best_key = (0, 0.0, 0)
 
-        if len(selected) == 2:
-            break
+            for item in sentence_results:
+                sentence_terms = meaningful_terms(item["sentence"])
+                overlap_count = len(part_terms.intersection(sentence_terms))
+
+                candidate_key = (
+                    overlap_count,
+                    item["score"],
+                    -len(item["sentence"])
+                )
+
+                if candidate_key > best_key:
+                    best_key = candidate_key
+                    best_item = item
+
+            if best_item is not None and best_key[0] >= 2:
+                if best_item["sentence"] not in [x["sentence"] for x in selected]:
+                    selected.append(best_item)
+
+    if not selected:
+        used_sources = set()
+
+        for item in sentence_results:
+            if item["source_path"] not in used_sources:
+                selected.append(item)
+                used_sources.add(item["source_path"])
+
+            if len(selected) == 2:
+                break
 
     if len(selected) < 2:
         for item in sentence_results:
             if item not in selected and item["chunk_id"] not in [x["chunk_id"] for x in selected]:
                 selected.append(item)
+
             if len(selected) == 2:
                 break
+
+    expanded_selected = []
+
+    for item in selected:
+        source_item = next(
+            (chunk for chunk in retrieved if chunk["chunk_id"] == item["chunk_id"]),
+            None
+        )
+
+        if source_item is not None:
+            sentences = [
+                part.strip(" |\t-#")
+                for part in re.split(r"(?<=[.!?])\s+|\n+", source_item["text"])
+            ]
+
+            try:
+                position = sentences.index(item["sentence"])
+            except ValueError:
+                position = -1
+
+            dependent_starters = (
+                "Otherwise", "They", "It", "This", "These", "Those", "Such"
+            )
+
+            if position > 0 and item["sentence"].startswith(dependent_starters):
+                previous = sentences[position - 1]
+
+                if previous and previous not in [x["sentence"] for x in expanded_selected]:
+                    expanded_selected.append({
+                        **item,
+                        "sentence": previous
+                    })
+
+        if item["sentence"] not in [x["sentence"] for x in expanded_selected]:
+            expanded_selected.append(item)
+
+    selected = expanded_selected
 
     if not selected:
         return {

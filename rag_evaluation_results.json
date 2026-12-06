@@ -146,10 +146,10 @@
           "text": "`Version` is a frozen dataclass: once a committed value and its sequence are recorded, that version is not edited in place. `Transaction` is mutable because its state and pending-write dictionary change while it runs. `MiniMVCC.versions` maps each key to an ordered list of versions; `MiniMVCC.transactions` maps transaction IDs to their current state. Follow this call path in `mvcc.py`: 1. `begin()` saves the current commit sequence as the transaction's snapshot and assigns the next transaction ID. 2. `read()` checks the transaction's pending-write dictionary first. If it has no private value, it filters the key's version list to versions visible in the"
         }
       ],
-      "answer": "They pay for that freedom with a log that can **redo** committed work and **undo** uncommitted work. [chunk_0143] In the reference simulator, each committed `Version` contains an integer value, a commit sequence, and the transaction that wrote it. [chunk_0112]",
+      "answer": "A read first checks that transaction's pending writes. [chunk_0112] Otherwise, it returns the latest committed version whose sequence is less than or equal to the saved snapshot. [chunk_0112] Real systems choose **steal** (uncommitted pages may be written) and **no-force** (committed pages need not be written at commit). [chunk_0143] They pay for that freedom with a log that can **redo** committed work and **undo** uncommitted work. [chunk_0143]",
       "citations": [
-        "chunk_0143",
-        "chunk_0112"
+        "chunk_0112",
+        "chunk_0143"
       ],
       "coverage": 0.75,
       "reason": "The answer was extracted from retrieved passages and passed the evidence checks.",

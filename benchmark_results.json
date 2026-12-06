@@ -10,19 +10,19 @@
       "method": "Exact",
       "ef": null,
       "recall_at_10": 1.0,
-      "mean_query_time_ms": 0.1555039969389327
+      "mean_query_time_ms": 0.10772519890451804
     },
     {
       "method": "HNSW",
       "ef": 10,
       "recall_at_10": 0.68,
-      "mean_query_time_ms": 3.643225200357847
+      "mean_query_time_ms": 2.0743877001223154
     },
     {
       "method": "HNSW",
       "ef": 50,
       "recall_at_10": 0.99,
-      "mean_query_time_ms": 9.697820896690246
+      "mean_query_time_ms": 5.853674998797942
     }
   ],
   "trace": {

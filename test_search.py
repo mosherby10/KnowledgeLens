@@ -81,5 +81,84 @@ class SearchTests(unittest.TestCase):
             self.assertIn("Insufficient evidence", answer["answer"])
 
 
+    def test_multi_part_question_answers_both_parts(self):
+        question = (
+            "How does a transaction snapshot determine the visible committed version, "
+            "and how does ARIES redo updates and undo uncommitted work?"
+        )
+
+        retrieved = [
+            {
+                "chunk_id": "chunk_0001",
+                "source_path": "lab07/README.md",
+                "score": 0.9,
+                "text": "A read returns the latest committed version whose sequence "
+                        "is less than or equal to the saved snapshot."
+            },
+            {
+                "chunk_id": "chunk_0002",
+                "source_path": "lab08/README.md",
+                "score": 0.8,
+                "text": "ARIES uses a log to redo committed work and undo "
+                        "uncommitted work."
+            }
+        ]
+
+        answer = answer_question(
+            question,
+            retrieved,
+            min_similarity=0.0,
+            min_coverage=0.4
+        )
+
+        self.assertTrue(answer["supported"])
+        self.assertIn("committed version", answer["answer"])
+        self.assertIn("saved snapshot", answer["answer"])
+        self.assertIn("redo committed work", answer["answer"])
+        self.assertIn("undo uncommitted work", answer["answer"])
+        self.assertEqual(
+            set(answer["citations"]),
+            {"chunk_0001", "chunk_0002"}
+        )
+
+
+    def test_multi_part_question_keeps_context(self):
+        question = (
+            "How does a transaction snapshot determine the visible committed version, "
+            "and how does ARIES redo updates and undo uncommitted work?"
+        )
+
+        retrieved = [
+            {
+                "chunk_id": "chunk_0001",
+                "source_path": "lab07/README.md",
+                "score": 0.9,
+                "text": "A read first checks the transaction pending writes. "
+                        "Otherwise, it returns the latest committed version whose "
+                        "sequence is less than or equal to the saved snapshot."
+            },
+            {
+                "chunk_id": "chunk_0002",
+                "source_path": "lab08/README.md",
+                "score": 0.8,
+                "text": "Real systems choose steal and no-force. "
+                        "They pay for that freedom with a log that can redo "
+                        "committed work and undo uncommitted work."
+            }
+        ]
+
+        answer = answer_question(question, retrieved, 0.0, 0.4)
+
+        self.assertTrue(answer["supported"])
+        self.assertIn("A read first checks", answer["answer"])
+        self.assertIn("Otherwise, it returns", answer["answer"])
+        self.assertIn("Real systems choose", answer["answer"])
+        self.assertIn("They pay for that freedom", answer["answer"])
+        self.assertEqual(
+            set(answer["citations"]),
+            {"chunk_0001", "chunk_0002"}
+        )
+
+
 if __name__ == "__main__":
     unittest.main()

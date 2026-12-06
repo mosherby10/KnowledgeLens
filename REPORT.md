@@ -14,11 +14,11 @@ The experiment uses 1,000 normalized vectors with 32 dimensions and 10 normalize
 
 | Method | ef | Mean recall@10 | Mean query time (ms) |
 |---|---:|---:|---:|
-| Exact | — | 1.0000 | 0.1555 |
-| HNSW | 10 | 0.6800 | 3.6432 |
-| HNSW | 50 | 0.9900 | 9.6978 |
+| Exact | — | 1.0000 | 0.1077 |
+| HNSW | 10 | 0.6800 | 2.0744 |
+| HNSW | 50 | 0.9900 | 5.8537 |
 
-Increasing ef from 10 to 50 improved mean recall@10 from 0.68 to 0.99 because the search explored more candidates. It also increased mean query time from 3.6432 ms to 9.6978 ms. Exact search was faster in this experiment because the collection contains only 1,000 vectors and the simplified HNSW implementation has Python traversal overhead. These measurements show the recall and exploration trade-off for this test size; they do not show that HNSW is always slower on larger collections.
+Increasing ef from 10 to 50 improved mean recall@10 from 0.68 to 0.99 because the search explored more candidates. It also increased mean query time from 2.0744 ms to 5.8537 ms. Exact search was faster in this experiment because the collection contains only 1,000 vectors and the simplified HNSW implementation has Python traversal overhead. These measurements show the recall and exploration trade-off for this test size; they do not show that HNSW is always slower on larger collections.
 
 ### HNSW query trace
 
@@ -40,7 +40,7 @@ The five questions and their expected source paths were defined in `rag_question
 |---|---|---|---|---|---|
 | Q1 | Direct factual | `lab02/README.md` | Lab 2: 0.163239, 0.144971; Lab 8: 0.125992, 0.105321; Lab 4: 0.112388 | `chunk_0001` | Supported |
 | Q2 | Paraphrased | `lab04/README.md` | Lab 4: 0.292181, 0.264796, 0.159871, 0.158925; Lab 6: 0.136854 | `chunk_0057`, `chunk_0031` | Supported |
-| Q3 | Requires two passages | `lab07/README.md`, `lab08/README.md` | Lab 8: 0.253026, 0.204078; Lab 7: 0.236036, 0.221577, 0.200786 | `chunk_0143`, `chunk_0112` | Citations and source check passed; answer is incomplete |
+| Q3 | Requires two passages | `lab07/README.md`, `lab08/README.md` | Lab 8: 0.253026, 0.204078; Lab 7: 0.236036, 0.221577, 0.200786 | `chunk_0112`, `chunk_0143` | Supported |
 | Q4 | Unrelated | Unsupported | No passages returned | None | Correctly abstained |
 | Q5 | Misleading unsupported premise | Unsupported | Lab 6: 0.248559, 0.163073; Lab 4: 0.182556; Lab 7: 0.163997; Lab 3: 0.162381 | None | Correctly abstained |
 
@@ -48,9 +48,9 @@ Q1 answer: The retrieved Lab 2 passage identifies the page replacement policies 
 
 Q2 answer: The R-tree supports two-dimensional window queries and k-nearest-neighbour searches. The retrieved answer also describes its role and implementation. It cites `chunk_0057` and `chunk_0031`.
 
-Q3 answer returned by the application: “They pay for that freedom with a log that can redo committed work and undo uncommitted work.” [chunk_0143] “In the reference simulator, each committed Version contains an integer value, a commit sequence, and the transaction that wrote it.” [chunk_0112]
+Q3 answer returned by the application: “A read first checks that transaction’s pending writes.” [chunk_0112] “Otherwise, it returns the latest committed version whose sequence is less than or equal to the saved snapshot.” [chunk_0112] “Real systems choose steal (uncommitted pages may be written) and no-force (committed pages need not be written at commit).” [chunk_0143] “They pay for that freedom with a log that can redo committed work and undo uncommitted work.” [chunk_0143]
 
-The Q3 automated source check passed because both expected source paths were cited and the extracted sentences occur in the retrieved chunks. However, the answer does not explicitly state the snapshot visibility rule: a read returns the latest committed version whose sequence is less than or equal to the transaction's saved snapshot, after checking the transaction's own pending writes. Therefore, Q3 is only partially complete even though its citations are valid. This is a limitation of the current extractive answer selection and of the automated support check, which validates citations and source coverage but does not verify that every part of a multi-part question has been answered.
+The Q3 answer addresses both parts of the question. It explains that a read first checks the transaction’s own pending writes and otherwise returns the latest committed version whose sequence is less than or equal to the saved snapshot. It also explains the steal/no-force policy and how the log supports redo and undo. Both expected source paths are cited, and the cited statements occur in the retrieved passages. An additional unit test checks that both parts of a multi-part question retain their necessary context.
 
 Q4 returned `Insufficient evidence to answer the question.` No passages or citations were returned.
 
@@ -84,6 +84,6 @@ The larger chunks produced fewer chunks (113 instead of 181) and lower top-five 
 
 The Q1 retrieval with k=5 included passages from Labs 8 and 4 even though the expected source was Lab 2. The extractive answer remained supported because it selected the relevant Lab 2 passage, but the extra passages demonstrate retrieval noise. The k comparison shows that increasing k does not guarantee a better answer.
 
-Q3 revealed a generation limitation. Its citations resolved to retrieved chunks from both expected sources, but the selected Lab 7 sentence described version metadata rather than the exact snapshot visibility rule requested. The automated support check did not detect this missing part of the answer. A stronger evaluation should check answer completeness against the required facts, not only citation validity and expected source coverage.
+The initial Q3 answer exposed a limitation in extractive sentence selection: a sentence could be selected without its preceding context. The selection logic was updated to include the preceding sentence when an extracted sentence depends on it. The additional multi-part question test checks that the required context from both sources is retained.
 
 TF-IDF is based on word overlap, so a question using vocabulary very different from the source may retrieve poorly even when its meaning is related. The answer generator is extractive and cannot create a detailed explanation that is not written in the retrieved passages. The HNSW implementation is a simplified teaching version without production-level neighbour pruning, persistence, or advanced construction heuristics. Its query time is affected by Python overhead and the small benchmark size.
